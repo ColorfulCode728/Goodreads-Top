@@ -13,7 +13,9 @@
     "vite": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "lucide-react": "^0.468.0"
+    "lucide-react": "^0.468.0",
+    "@vercel/blob": "^1.1.1",
+    "cheerio": "^1.0.0"
   },
   "devDependencies": {}
 }

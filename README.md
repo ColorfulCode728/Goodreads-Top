@@ -1,25 +1,33 @@
-# BookOrbit
+# BookOrbit — monthly Goodreads Listopia refresh
 
-A responsive book discovery page built from the supplied `distinct_books.csv` catalogue (1,225 books).
+BookOrbit includes the book picker and a monthly server-side refresh of these five Goodreads lists:
+- https://www.goodreads.com/list/show/35080
+- https://www.goodreads.com/list/show/117146
+- https://www.goodreads.com/list/show/36647
+- https://www.goodreads.com/list/show/35708
+- https://www.goodreads.com/list/show/35177
 
-## Features
-- Random book picker from either the full catalogue or current filtered results
-- Browse/search by title, author, or genre
-- Filter by genre and minimum Goodreads rating
-- Sort by most ratings, highest rating, title, or publication date
-- Book detail modal with description, genres, rating, and Goodreads link
-- Responsive layout for mobile and desktop
+The starting catalogue combines the supplied deduplicated CSV with the original BookOrbit metadata. Records are deduplicated by Goodreads numeric book ID. Monthly refreshes update title, author, rating, rating count, and Goodreads URL while retaining existing descriptions, genres, publication dates, and Kindle prices.
 
-## Run locally
+## Deploy
+
+1. Push this folder to GitHub and import it into Vercel.
+2. In Vercel, open **Storage → Create Database → Blob**, then connect the Blob store to this project.
+3. Confirm `BLOB_READ_WRITE_TOKEN` is available in the project's environment variables.
+4. Add a strong `CRON_SECRET` environment variable to protect manual refresh requests.
+5. Deploy.
+
+`vercel.json` schedules `/api/cron/update` at 05:00 UTC on the first day of every month (`0 5 1 * *`).
+
+## Manual refresh
+
 ```bash
-npm install
-npm run dev
+curl -X POST https://YOUR-VERCEL-DOMAIN/api/cron/update \
+  -H "Authorization: Bearer YOUR_CRON_SECRET"
 ```
 
-## Deploy to Vercel
-1. Push this folder to a GitHub repository.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Keep the framework preset as **Vite**. Build command: `npm run build`; output directory: `dist`.
-4. Deploy. No environment variables or backend are required.
+## Storage and limitations
 
-The catalogue is bundled as `src/books.json`, so the site works as a static deployment.
+The live catalogue is persisted in Vercel Blob; it is not a Google Sheet or a GitHub CSV. The website reads it through `/api/books`. Vercel's function filesystem is not used for persistent updates.
+
+Goodreads may rate-limit or block Vercel requests, or change its page layout. If any of the five list downloads fails, the refresh is aborted and the previous catalogue remains intact. This does not bypass Goodreads access controls. Verify current Vercel Cron limits for your plan before relying on scheduled execution.

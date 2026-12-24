@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Search, Shuffle, BookOpen, SlidersHorizontal, ArrowUpRight, ChevronLeft, ChevronRight, X, Star, Library, Sparkles, RotateCcw } from "lucide-react";
-import books from "./books.json";
+import bundledBooks from "./books.json";
 import "./style.css";
 
 const fmt = n => new Intl.NumberFormat("en-US").format(n || 0);
 function App() {
+  const [books,setBooks]=useState(bundledBooks);
+  useEffect(()=>{fetch("/api/books").then(r=>r.ok?r.json():null).then(data=>{if(data?.books?.length)setBooks(data.books)}).catch(()=>{});},[]);
   const [query,setQuery]=useState("");
   const [genre,setGenre]=useState("All genres");
   const [sort,setSort]=useState("popular");
